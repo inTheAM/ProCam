@@ -15,136 +15,119 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             // The histogram view and button to toggle between auto/manual modes.
-            HStack {
-                histogram
-                
-                Spacer()
-                
-                autoManualModeButton
-            }
-            .padding()
-            
+//            HStack {
+//                histogram
+//                
+//                Spacer()
+//                
+//                autoManualModeButton
+//            }
+//            .padding()
+
+            Spacer()
+
             // The camera preview and bottom controls background,
             // with the controls overlaid in a `ZStack`.
-            ZStack(alignment: .bottom) {
-                VStack {
-                    cameraPreview
-                        .overlay {
-                            balanceIndicator
+            
+            VStack(spacing: 0) {
+                cameraPreview
+                    .overlay {
+//                        balanceIndicator
+                    }
+                    .overlay {
+                        if camera.isShowingGrid {
+                            grid
                         }
-                        .overlay {
-                            if camera.isShowingGrid {
-                                grid
-                            }
-                        }
-                        .overlay(alignment: .trailing) {
-                            if isShowingAutoManualSelection {
-                                VStack(alignment: .trailing) {
-                                    VStack {
-                                        autoButton
-                                        manualButton
-                                    }
-                                    .background(Color.black.opacity(0.5).cornerRadius(28))
-                                    
-                                    zebrasButton
-                                        .background(Color.black.opacity(0.5).cornerRadius(28))
-                                        .padding(.vertical)
-                                    Spacer()
-                                }
-                                .padding(8)
-                                .padding(.top)
-                                .zIndex(1)
-                                .transition(.move(edge: .trailing))
-                            }
-                        }
-                        .animation(.default, value: isShowingAutoManualSelection)
-                    
-                    Rectangle()
-                        .foregroundColor(.black)
-                        .frame(height: 272)
-                }
-                VStack {
-                    Spacer()
-                    CameraControlsGrid()
-                        .padding(.bottom, camera.isInManualfocus ? 232 : 208)
-                }
-                
-                VStack(spacing: 0) {
-                    Spacer()
-                    Divider()
-                    
-                    VStack {
+                    }
+                    .overlay(alignment: .bottom) {
                         if camera.isInManualfocus {
-                            ZStack(alignment: .bottom) {
-                                VStack {
-                                    HStack {
-                                        focusPeakingButton
-                                        
-                                        Spacer()
-                                        
-                                        portraitModeButton
-                                            .matchedGeometryEffect(id: "portraitmode", in: namespace)
-                                        focusLoupeButton
-                                    }
-                                    HStack {
-                                        macroModeButton
-                                        Spacer()
-                                        autoManualFocusButton
-                                            .matchedGeometryEffect(id: "automanualfocus", in: namespace)
-                                    }
+                            SegmentedSlider(value: $camera.focusAmount, lowerBound: 0, upperBound: 1, strideLength: 0.02)
+                                .padding(.bottom)
+                        }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        switchBetweenRearCamerasButton
+                            .background {
+                                Color.black.opacity(0.3)
+                                    .clipShape(Circle())
+                            }
+                            .padding()
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        HStack {
+                            if camera.cameraMode == .auto  {
+                                autoButton
+                            } else {
+                                manualButton
+                            }
+                        }
+                        .background(Color.black.opacity(0.2).cornerRadius(16))
+                        .padding()
+
+                    }
+                    .animation(.default, value: isShowingAutoManualSelection)
+
+                VStack {
+                    CameraControlsGrid()
+
+                    Divider()
+                    if camera.isInManualfocus {
+                        ZStack {
+                            VStack {
+                                HStack {
+                                    focusPeakingButton
+
+                                    Spacer()
+
+                                    portraitModeButton
+                                        .matchedGeometryEffect(id: "portraitmode", in: namespace)
+                                    focusLoupeButton
                                 }
-                                .padding(.bottom, 10)
-                                .zIndex(2)
-                                
-                                SegmentedSlider(value: $camera.focusAmount, lowerBound: 0, upperBound: 1, strideLength: 0.02)
-                                    .zIndex(1)
-                                
-                            }
-                            .padding(.horizontal, 8)
-                        } else {
-                            
-                            HStack {
-                                Spacer()
-                            }
-                            
-                            // The Autofocus button and Portrait mode button
-                            HStack {
-                                if camera.supportsManualFocus {
+                                HStack {
+                                    macroModeButton
+                                    Spacer()
                                     autoManualFocusButton
-                                        .transition(.scale)
                                         .matchedGeometryEffect(id: "automanualfocus", in: namespace)
                                 }
-                                Spacer(minLength: 0)
-                                
-                                portraitModeButton
-                                    .matchedGeometryEffect(id: "portraitmode", in: namespace)
                             }
-                            .padding([.horizontal, .top], 8)
+                            
                         }
-                        // The last image in the user's library,
-                        // capture button and
-                        // button for switching between the different rear cameras.
-                        HStack(alignment: .bottom) {
-                            lastImageInLibrary
+                        .padding(.horizontal, 8)
+                    } else {
+                        
+                        // The Autofocus button and Portrait mode button
+                        HStack {
+                            if camera.supportsManualFocus {
+                                autoManualFocusButton
+                                    .transition(.scale)
+                                    .matchedGeometryEffect(id: "automanualfocus", in: namespace)
+                            }
+                            Spacer(minLength: 0)
                             
-                            Spacer()
-                            
-                            capturePhotoButton
-                            
-                            Spacer()
-                            
-                            switchBetweenRearCamerasButton
+                            portraitModeButton
+                                .matchedGeometryEffect(id: "portraitmode", in: namespace)
                         }
+                        .padding([.horizontal], 8)
                     }
-                    .background {
-                        Color.white.opacity(0.05)
-                            .background(Color.black)
+                    // The last image in the user's library,
+                    // capture button and
+                    // button for switching between the different rear cameras.
+                    
+                    HStack(alignment: .bottom) {
+                        lastImageInLibrary
+                        
+                        Spacer()
                     }
                 }
+                
             }
-            .animation(.default, value: camera.isInManualfocus)
         }
-        .ignoresSafeArea()
+//        .ignoresSafeArea()
+        .ignoresSafeArea(edges: [.bottom, .horizontal])
+        .overlay(alignment: .bottom) {
+            capturePhotoButton
+        }
+        .animation(.default, value: camera.isInManualfocus)
         .environmentObject(camera)
         .environmentObject(hapticFeedback)
         .task {
@@ -161,9 +144,6 @@ extension ContentView {
             image
                 .scaledToFit()
                 .accessibilityLabel("Camera preview.")
-        } else {
-            Rectangle()
-                .foregroundColor(.cyan.opacity(0.2))
         }
     }
     
@@ -205,6 +185,7 @@ extension ContentView {
         Button {
             #warning("Toggle Auto/Manual mode")
             isShowingAutoManualSelection.toggle()
+            camera.toggleFocusMode()
         } label: {
             Image("AFTriangle")
                 .renderingMode(.template)
@@ -212,6 +193,7 @@ extension ContentView {
                 .frame(width: 16, height: 12)
                 .tint(.gray)
         }
+        .disabled(true)
         .padding(.trailing)
         .accessibilityLabel("Show menu to switch between auto and manual modes.")
     }
@@ -220,20 +202,14 @@ extension ContentView {
     var autoButton: some View {
         Button {
             #warning("Toggle auto mode")
+            camera.cameraMode = .manual
         } label: {
-            VStack {
-                Image("AFTriangle")
-                    .renderingMode(.template)
-                    .resizable()
-                    .padding(12)
-                    .background(Circle().stroke(lineWidth: 2))
-                    .frame(width: 44, height: 44)
-                Text("AUTO")
-                    .font(.system(size: 14))
-            }
-            .tint(.yellow)
+            Text("AUTO")
+                .font(.system(size: 14))
+                .tint(.yellow.opacity(0.6))
         }
-        .padding()
+        .disabled(true)
+        .padding(8)
         .accessibilityLabel("Switch to Auto mode.")
     }
     
@@ -241,20 +217,14 @@ extension ContentView {
     var manualButton: some View {
         Button {
             #warning("Toggle manual mode")
+            camera.cameraMode = .auto
         } label: {
-            VStack {
-                Text("M")
-                    .font(.title3.monospaced())
-                    .padding()
-                    .background(Circle().stroke(lineWidth: 2).foregroundColor(.gray))
-                    .frame(width: 56, height: 56)
                 Text("MANUAL")
                     .font(.system(size: 14))
-                
-            }
-            .foregroundColor(.white)
+                    .tint(.yellow.opacity(0.6))
         }
-        .padding()
+        .disabled(true)
+        .padding(8)
         .accessibilityLabel("Switch to manual mode.")
     }
     
@@ -279,6 +249,7 @@ extension ContentView {
             }
             .foregroundColor(.white)
         }
+        .disabled(true)
         .padding(18)
         .accessibilityLabel("Show zebras.")
     }
@@ -324,6 +295,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on focus peaking.")
     }
@@ -341,6 +313,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on macro mode.")
     }
@@ -358,6 +331,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on focus loupe.")
     }
@@ -377,6 +351,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal, .vertical])
         .accessibilityLabel("Activate portrait mode.")
     }
@@ -418,7 +393,7 @@ extension ContentView {
                         .foregroundColor(.white)
                 }
         }
-        .padding([.horizontal, .bottom], 32)
+        .padding([.horizontal], 32)
         .accessibilityLabel("Capture photo.")
     }
     
@@ -428,15 +403,16 @@ extension ContentView {
             camera.switchRearCamera()
         } label: {
             Text(camera.currentLens)
-                .padding(10)
+                .font(.caption)
+                .fixedSize()
+                .padding(8)
                 .background {
                     Circle().stroke(lineWidth: 2)
                 }
                 .foregroundColor(.white)
-            
+                .frame(width: 30, height: 30)
         }
-        .padding(.horizontal, 28)
-        .padding(.bottom, 32)
+        .padding(8)
         .accessibilityLabel("Switch between rear cameras. Currently at 1x")
     }
 }

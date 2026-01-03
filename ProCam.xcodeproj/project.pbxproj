@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DB0E534C2934D37300177319 /* VideoOutputDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0E534B2934D37300177319 /* VideoOutputDelegate.swift */; };
+		DB0E534E2934D3EA00177319 /* UIScreen+Orientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0E534D2934D3EA00177319 /* UIScreen+Orientation.swift */; };
+		DB0E53502934D41900177319 /* PhotoCaptureDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0E534F2934D41900177319 /* PhotoCaptureDelegate.swift */; };
 		DB44DB872928E20700632EBA /* ScrollViewOffset.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB44DB862928E20700632EBA /* ScrollViewOffset.swift */; };
 		DB44DB892928E23600632EBA /* SegmentedSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB44DB882928E23600632EBA /* SegmentedSlider.swift */; };
 		DB44DB8B2928F87900632EBA /* Double.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB44DB8A2928F87900632EBA /* Double.swift */; };
@@ -23,6 +26,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		DB0E534B2934D37300177319 /* VideoOutputDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoOutputDelegate.swift; sourceTree = "<group>"; };
+		DB0E534D2934D3EA00177319 /* UIScreen+Orientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIScreen+Orientation.swift"; sourceTree = "<group>"; };
+		DB0E534F2934D41900177319 /* PhotoCaptureDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCaptureDelegate.swift; sourceTree = "<group>"; };
 		DB44DB862928E20700632EBA /* ScrollViewOffset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollViewOffset.swift; sourceTree = "<group>"; };
 		DB44DB882928E23600632EBA /* SegmentedSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentedSlider.swift; sourceTree = "<group>"; };
 		DB44DB8A2928F87900632EBA /* Double.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Double.swift; sourceTree = "<group>"; };
@@ -54,6 +60,8 @@
 			isa = PBXGroup;
 			children = (
 				DB4E021E292A274B00C26DF9 /* CameraService.swift */,
+				DB0E534B2934D37300177319 /* VideoOutputDelegate.swift */,
+				DB0E534F2934D41900177319 /* PhotoCaptureDelegate.swift */,
 			);
 			path = CameraService;
 			sourceTree = "<group>";
@@ -114,6 +122,7 @@
 				DB65E8F02925272400C64A14 /* Image.swift */,
 				DB65E8F429275BAD00C64A14 /* HapticFeedback.swift */,
 				DB44DB8A2928F87900632EBA /* Double.swift */,
+				DB0E534D2934D3EA00177319 /* UIScreen+Orientation.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -190,7 +199,9 @@
 			files = (
 				DB4E0224292A740700C26DF9 /* Camera.swift in Sources */,
 				DB4E021F292A274B00C26DF9 /* CameraService.swift in Sources */,
+				DB0E534E2934D3EA00177319 /* UIScreen+Orientation.swift in Sources */,
 				DB65E8EE2925241F00C64A14 /* CircleBackground.swift in Sources */,
+				DB0E534C2934D37300177319 /* VideoOutputDelegate.swift in Sources */,
 				DB65E8F12925272400C64A14 /* Image.swift in Sources */,
 				DB65E8F32925343100C64A14 /* CameraControlsGrid.swift in Sources */,
 				DB65E8DE2924EB0600C64A14 /* ContentView.swift in Sources */,
@@ -198,6 +209,7 @@
 				DB65E8F529275BAD00C64A14 /* HapticFeedback.swift in Sources */,
 				DB44DB872928E20700632EBA /* ScrollViewOffset.swift in Sources */,
 				DB44DB8B2928F87900632EBA /* Double.swift in Sources */,
+				DB0E53502934D41900177319 /* PhotoCaptureDelegate.swift in Sources */,
 				DB44DB892928E23600632EBA /* SegmentedSlider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -336,6 +348,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -366,6 +379,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

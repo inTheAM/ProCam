@@ -13,6 +13,7 @@ import CoreImage
 import UIKit
 
 final class CameraService: NSObject {
+    // MARK: - Capture session, Capture device, and Inputs/Outputs.
     /// The active capture session
     private let captureSession = AVCaptureSession()
     
@@ -28,10 +29,16 @@ final class CameraService: NSObject {
     /// The active device input for the capture session.
     private var deviceInput: AVCaptureDeviceInput?
     
+    /// The DispatchQueue for the capture session.
+    private let sessionQueue = DispatchQueue(label: "ProCam.SessionQueue")
+    
     /// All capture devices on the device.
     private var allCaptureDevices: [AVCaptureDevice] {
         AVCaptureDevice.DiscoverySession(deviceTypes: [.builtInTrueDepthCamera, .builtInWideAngleCamera, .builtInTelephotoCamera, .builtInUltraWideCamera], mediaType: .video, position: .unspecified).devices
     }
+    
+    /// The capture devices that contain more than one lens.
+    /// Used to calculate the zoom factors at which the device will switch to a different lens.
     private var multiLensDevices: [AVCaptureDevice] {
         AVCaptureDevice.DiscoverySession(deviceTypes:[.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera],  mediaType: .video, position: .unspecified).devices
     }
@@ -59,13 +66,12 @@ final class CameraService: NSObject {
         }
     }
     
-    private var focusMode = AVCaptureDevice.FocusMode.continuousAutoFocus
-    
     /// Tracks whether the capture session is running
     var isRunning: Bool {
         captureSession.isRunning
     }
     
+    // Tracks whether the current capture device supports manual focusing.
     var supportsManualFocus: Bool {
         captureDevice?.isLockingFocusWithCustomLensPositionSupported ?? false
     }
@@ -82,18 +88,23 @@ final class CameraService: NSObject {
         return rearCaptureDevices.contains(captureDevice)
     }
     /// A method to add input frames to the preview stream for previewing.
-    private var addToPreviewStream: ((CIImage) -> Void)?
+    private(set) var addToPreviewStream: ((CIImage) -> Void)?
     
     /// A method to add captured photos to the user's library.
-    private var addToPhotoStream: ((AVCapturePhoto) -> Void)?
+    private(set) var addToPhotoStream: ((AVCapturePhoto) -> Void)?
     
     /// Tracks whether the preview is on or paused.
     var isPreviewPaused = false
     
-    
     /// The stream of frames from the capture device, loaded asynchronously and returned as`CIImage`.
+    /// The `lazy` keyword is used to declare variables that are only initialized the first time they are accessed. This saves memory use.
     lazy var previewStream: AsyncStream<CIImage> = {
+        // `AsyncStream` is an array that receives values over time.
+        // It contains a `continuation` closure which is used to handle new elements.
         AsyncStream { continuation in
+            
+            // When new elements are received, add them to the preview stream.
+            // This sends every frame the camera produces so that they can be shown in a camera preview view.
             addToPreviewStream = { ciImage in
                 if !self.isPreviewPaused {
                     continuation.yield(ciImage)
@@ -105,14 +116,13 @@ final class CameraService: NSObject {
     /// The stream of photos captured.
     lazy var photoStream: AsyncStream<AVCapturePhoto> = {
         AsyncStream { continuation in
+            
+            // If a new photo is captured, send the photo to the photo stream to be handled eg to save to the library or diplay in a thumbnail.
             addToPhotoStream = { photo in
                 continuation.yield(photo)
             }
         }
     }()
-    
-    /// The DispatchQueue for the capture session.
-    private let sessionQueue = DispatchQueue(label: "ProCam.SessionQueue")
 
     /// Initializes the capture device to the wide angle rear camera.
     override init() {
@@ -120,8 +130,10 @@ final class CameraService: NSObject {
         captureDevice = rearCaptureDevices.first
     }
     
-    
+    /// Creates an easier name for the `Tuple` type
+    /// Used to 
     typealias Lens = (label: String, zoomFactor: CGFloat)
+    
     private var lenses = [Lens]()
     
     private(set) var currentLens = CurrentValueSubject<Lens?, Never>(nil)
@@ -422,7 +434,7 @@ extension CameraService {
     /// Maps a device orientation to an `AVCaptureVideoOrientation`
     /// - Parameter deviceOrientation: The device orientation to map into an `AVCaptureVideoOrientation`
     /// - Returns: An `AVCaptureVideoOrientation` matching the given device orientation,
-    private func videoOrientationFor(_ deviceOrientation: UIDeviceOrientation) -> AVCaptureVideoOrientation? {
+    func videoOrientationFor(_ deviceOrientation: UIDeviceOrientation) -> AVCaptureVideoOrientation? {
         switch deviceOrientation {
         case .portrait:
             return AVCaptureVideoOrientation.portrait
@@ -437,70 +449,3 @@ extension CameraService {
         }
     }
 }
-
-
-extension CameraService: AVCapturePhotoCaptureDelegate {
-    
-    /// Delegate method to handle photo capture.
-    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        if let error = error {
-            print("Error capturing photo: \(error.localizedDescription)")
-            return
-        }
-        
-        // Send captured photo to the photo stream.
-        addToPhotoStream?(photo)
-    }
-}
-
-
-extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
-    /// The current device orientation.
-    private var deviceOrientation: UIDeviceOrientation {
-        var orientation = UIDevice.current.orientation
-        if orientation == UIDeviceOrientation.unknown {
-            orientation = UIScreen.main.orientation
-        }
-        return orientation
-    }
-    
-    /// Delegate method to handle capture output.
-    func captureOutput(
-        _ output: AVCaptureOutput,
-        didOutput sampleBuffer: CMSampleBuffer,
-        from connection: AVCaptureConnection
-    ) {
-        // Get the pixel buffer
-        guard let pixelBuffer = sampleBuffer.imageBuffer
-        else { return }
-        
-        // Set the video orientation for the current device orientation
-        if connection.isVideoOrientationSupported,
-           let videoOrientation = videoOrientationFor(deviceOrientation) {
-            connection.videoOrientation = videoOrientation
-        }
-
-        // Add the frame to the preview stream
-        addToPreviewStream?(CIImage(cvPixelBuffer: pixelBuffer))
-    }
-}
-
-fileprivate extension UIScreen {
-    var orientation: UIDeviceOrientation {
-        let point = coordinateSpace.convert(CGPoint.zero, to: fixedCoordinateSpace)
-        if point == CGPoint.zero {
-            return .portrait
-        } else if point.x != 0 && point.y != 0 {
-            return .portraitUpsideDown
-        } else if point.x == 0 && point.y != 0 {
-            return .landscapeRight
-        } else if point.x != 0 && point.y == 0 {
-            return .landscapeLeft
-        } else {
-            return .unknown
-        }
-    }
-}
-
-
-
