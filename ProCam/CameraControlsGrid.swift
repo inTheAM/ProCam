@@ -31,31 +31,37 @@ struct CameraControlsGrid: View {
                             .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .scale))
                     }
                 } else {
-                    HStack {
-                        switchFrontRearCameraButton
-                        Spacer()
-                        gridOverlayButton
-                        Spacer()
-                        flashlightButton
-                        Spacer()
-                        timerButton
-                        Spacer()
-                        whiteBalanceButton
+                    GeometryReader { proxy in
+                        HStack(spacing: 0) {
+                            switchFrontRearCameraButton
+                                .frame(width: proxy.size.width/5, alignment: .center)
+
+                            gridOverlayButton
+                                .frame(width: proxy.size.width/5)
+
+                            flashlightButton
+                                .frame(width: proxy.size.width/5)
+
+                            timerButton
+                                .frame(width: proxy.size.width/5)
+
+                            whiteBalanceButton
+                                .frame(width: proxy.size.width/5)
+                        }
+                        .transition(.scale)
                     }
-                    .transition(.scale)
-                    .padding()
-                    
-                    HStack  {
-                        heicRawButton
-                        Spacer()
-                        histogramButton
-                        Spacer()
-                        settingsButton
-                        Spacer()
-                        Spacer()
+
+                    GeometryReader { proxy in
+                        HStack(spacing: 0) {
+                            heicRawButton
+                                .frame(width: proxy.size.width/5)
+                            histogramButton
+                                .frame(width: proxy.size.width/5)
+                            settingsButton
+                                .frame(width: proxy.size.width/5)
+                        }
+                        .transition(.scale)
                     }
-                    .transition(.scale)
-                    .padding()
                 }
         }
         .frame(height: 48)
@@ -84,8 +90,10 @@ extension CameraControlsGrid {
                 // Clips the image to only show content inside the frame.
                 .clipped()
                 .foregroundColor(.white)
+                .padding()
         }
         .accessibilityLabel("Show histogram.")
+        .disabled(true)
     }
     
     /// A button that toggles the flash.
@@ -96,6 +104,7 @@ extension CameraControlsGrid {
             Image(systemName: camera.flashMode == .on ? "bolt.fill" : "bolt.slash.fill")
                 .font(.system(size: 20, weight: .ultraLight, design: .monospaced))
                 .foregroundColor(camera.flashMode == .on ? .yellow : .white)
+                .padding()
         }
         .accessibilityLabel("Turn on flashlight.")
     }
@@ -113,6 +122,7 @@ extension CameraControlsGrid {
                         .stroke(lineWidth: 2)
                         .foregroundColor(camera.isShowingGrid ? .yellow : .white)
                 }
+                .padding()
         }
         .accessibilityLabel("Show overlay grid.")
     }
@@ -126,6 +136,7 @@ extension CameraControlsGrid {
                 .font(.system(size: 20, weight: .light, design: .monospaced))
                 .foregroundColor(.white)
                 .rotationEffect(Angle(degrees: 50))
+                .padding()
         }
         .accessibilityLabel("Switch to front camera.")
     }
@@ -145,8 +156,10 @@ extension CameraControlsGrid {
                         .stroke(lineWidth: 2)
                         .foregroundColor(.white)
                 }
+                .padding()
         }
         .accessibilityLabel("Switch from HEIC to RAW format.")
+        .disabled(true)
     }
     
     // MARK: Timer settings
@@ -158,9 +171,10 @@ extension CameraControlsGrid {
             Image(systemName: "timer")
                 .font(.system(size: 24, weight: .light, design: .monospaced))
                 .foregroundColor(.white)
-                
+                .padding()
         }
         .accessibilityLabel("Change timer settings.")
+        .disabled(true)
     }
     
     var timerSettings: some View {
@@ -235,11 +249,13 @@ extension CameraControlsGrid {
             isShowingWhiteBalanceSettings = true
         } label: {
             Text("AWB")
-                .font(.caption)
+//                .font(.caption)
                 .fixedSize()
                 .foregroundColor(.white)
+                .padding()
         }
         .accessibilityLabel("Change white balance modes.")
+        .disabled(true)
     }
         
     var whiteBalanceSettings: some View {
@@ -303,13 +319,13 @@ extension CameraControlsGrid {
                 .font(.system(size: 20, weight: .light, design: .monospaced))
                 .foregroundColor(.white)
         }
-        .accessibilityLabel("Show ap settings.")
+        .accessibilityLabel("Show app settings.")
+        .disabled(true)
     }
 }
 
-struct CameraControlsGrid_Previews: PreviewProvider {
-    static var previews: some View {
-        CameraControlsGrid()
-            .preferredColorScheme(.dark)
-    }
+#Preview {
+    CameraControlsGrid()
+        .environmentObject(Camera())
+        .preferredColorScheme(.dark)
 }

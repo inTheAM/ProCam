@@ -15,23 +15,24 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             // The histogram view and button to toggle between auto/manual modes.
-            HStack {
-                histogram
-                
-                Spacer()
-                
-                autoManualModeButton
-            }
-            .opacity(0)
-            .padding()
-            
+//            HStack {
+//                histogram
+//                
+//                Spacer()
+//                
+//                autoManualModeButton
+//            }
+//            .padding()
+
+            Spacer()
+
             // The camera preview and bottom controls background,
             // with the controls overlaid in a `ZStack`.
             
             VStack(spacing: 0) {
                 cameraPreview
                     .overlay {
-                        balanceIndicator
+//                        balanceIndicator
                     }
                     .overlay {
                         if camera.isShowingGrid {
@@ -53,31 +54,31 @@ struct ContentView: View {
                             .padding()
                     }
                     .overlay(alignment: .topTrailing) {
-                                HStack {
-                                    if camera.cameraMode == .auto  {
-                                        autoButton
-                                    } else {
-                                        manualButton
-                                    }
-                                }
-                                .background(Color.black.opacity(0.2).cornerRadius(16))
-                                .padding()
-                        
+                        HStack {
+                            if camera.cameraMode == .auto  {
+                                autoButton
+                            } else {
+                                manualButton
+                            }
+                        }
+                        .background(Color.black.opacity(0.2).cornerRadius(16))
+                        .padding()
+
                     }
                     .animation(.default, value: isShowingAutoManualSelection)
-                
+
                 VStack {
-                CameraControlsGrid()
-                
-                Divider()
+                    CameraControlsGrid()
+
+                    Divider()
                     if camera.isInManualfocus {
                         ZStack {
                             VStack {
                                 HStack {
                                     focusPeakingButton
-                                    
+
                                     Spacer()
-                                    
+
                                     portraitModeButton
                                         .matchedGeometryEffect(id: "portraitmode", in: namespace)
                                     focusLoupeButton
@@ -121,7 +122,8 @@ struct ContentView: View {
                 
             }
         }
-        .ignoresSafeArea()
+//        .ignoresSafeArea()
+        .ignoresSafeArea(edges: [.bottom, .horizontal])
         .overlay(alignment: .bottom) {
             capturePhotoButton
         }
@@ -142,9 +144,6 @@ extension ContentView {
             image
                 .scaledToFit()
                 .accessibilityLabel("Camera preview.")
-        } else {
-            Rectangle()
-                .foregroundColor(.black)
         }
     }
     
@@ -186,6 +185,7 @@ extension ContentView {
         Button {
             #warning("Toggle Auto/Manual mode")
             isShowingAutoManualSelection.toggle()
+            camera.toggleFocusMode()
         } label: {
             Image("AFTriangle")
                 .renderingMode(.template)
@@ -193,6 +193,7 @@ extension ContentView {
                 .frame(width: 16, height: 12)
                 .tint(.gray)
         }
+        .disabled(true)
         .padding(.trailing)
         .accessibilityLabel("Show menu to switch between auto and manual modes.")
     }
@@ -207,6 +208,7 @@ extension ContentView {
                 .font(.system(size: 14))
                 .tint(.yellow.opacity(0.6))
         }
+        .disabled(true)
         .padding(8)
         .accessibilityLabel("Switch to Auto mode.")
     }
@@ -221,6 +223,7 @@ extension ContentView {
                     .font(.system(size: 14))
                     .tint(.yellow.opacity(0.6))
         }
+        .disabled(true)
         .padding(8)
         .accessibilityLabel("Switch to manual mode.")
     }
@@ -246,6 +249,7 @@ extension ContentView {
             }
             .foregroundColor(.white)
         }
+        .disabled(true)
         .padding(18)
         .accessibilityLabel("Show zebras.")
     }
@@ -291,6 +295,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on focus peaking.")
     }
@@ -308,6 +313,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on macro mode.")
     }
@@ -325,6 +331,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal])
         .accessibilityLabel("Turn on focus loupe.")
     }
@@ -344,6 +351,7 @@ extension ContentView {
                     CircleBackground(color: .gray)
                 }
         }
+        .disabled(true)
         .padding([.horizontal, .vertical])
         .accessibilityLabel("Activate portrait mode.")
     }
@@ -385,7 +393,7 @@ extension ContentView {
                         .foregroundColor(.white)
                 }
         }
-        .padding([.horizontal, .bottom], 32)
+        .padding([.horizontal], 32)
         .accessibilityLabel("Capture photo.")
     }
     

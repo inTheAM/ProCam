@@ -15,6 +15,7 @@ struct ProCamApp: App {
             ContentView()
                 .preferredColorScheme(.dark)
                 .statusBarHidden()
+                .fontDesign(.rounded)
         }
     }
 }

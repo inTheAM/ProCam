@@ -134,6 +134,7 @@ fileprivate struct PhotoData {
     var imageData: Data
     var imageSize: (width: Int, height: Int)
 }
+
 fileprivate extension Image.Orientation {
 
     init(_ cgImageOrientation: CGImagePropertyOrientation) {
